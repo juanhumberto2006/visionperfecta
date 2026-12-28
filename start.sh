@@ -5,7 +5,7 @@ echo "=========================================="
 echo "VisionPerfecta - Starting Application"
 echo "=========================================="
 
-cd /var/www
+cd "$(dirname "$0")"
 
 # Create .env from example if it does not exist
 if [ ! -f .env ]; then
@@ -30,7 +30,7 @@ if ($ca = getenv('MYSQL_ATTR_SSL_CA')) {
     $opts[PDO::MYSQL_ATTR_SSL_CA] = $ca;
 }
 $pdo = new PDO(
-    'mysql:host=' . getenv('DB_HOST') . ';port=' . getenv('DB_PORT'),
+    'mysql:host=' . getenv('DB_HOST') . ';port=' . (getenv('DB_PORT') ?: '3306'),
     getenv('DB_USERNAME'),
     getenv('DB_PASSWORD'),
     $opts
@@ -74,7 +74,6 @@ echo "Clearing caches..."
 php artisan config:clear
 php artisan route:clear
 php artisan view:clear
-php artisan cache:clear
 php artisan optimize
 
 # Set permissions

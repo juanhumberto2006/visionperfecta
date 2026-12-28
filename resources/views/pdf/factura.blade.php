@@ -2,139 +2,57 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Factura {{ $compra->referencia }}</title>
+    <title>Comprobante {{ $compra->referencia }}</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            font-size: 14px;
-        }
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .header h1 {
-            margin: 0;
-            color: #333;
-        }
-        .company-info {
-            margin-bottom: 20px;
-        }
-        .invoice-details {
-            margin-bottom: 20px;
-        }
-        .customer-details {
-            margin-bottom: 30px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        th {
-            background-color: #f2f2f2;
-        }
-        .totals {
-            float: right;
-            width: 300px;
-        }
-        .totals table {
-            width: 100%;
-        }
-        .totals table td {
-            border: none;
-        }
-        .totals table td:last-child {
-            text-align: right;
-        }
-        .footer {
-            margin-top: 50px;
-            text-align: center;
-            font-size: 12px;
-            color: #777;
-        }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 12px; color: #15181c; }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        h2 { font-size: 13px; margin: 18px 0 4px; }
+        table { width: 100%; border-collapse: collapse; }
+        .datos td { vertical-align: top; width: 50%; padding: 0; line-height: 1.5; }
+        .items { margin-top: 18px; }
+        .items th, .items td { border-bottom: 1px solid #d5dcda; padding: 7px 4px; text-align: left; }
+        .items th { border-bottom-color: #15181c; }
+        .n { text-align: right !important; }
+        .totales { width: 45%; margin: 12px 0 0 55%; }
+        .totales td { padding: 4px; }
+        .totales .t td { border-top: 1px solid #15181c; font-weight: bold; font-size: 14px; }
+        .nota { margin-top: 36px; color: #56605d; font-size: 10px; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>FACTURA</h1>
-        <p>Sistema de Gestión de Inventario</p>
-    </div>
-    
-    <div class="company-info">
-        <h3>Información de la Empresa</h3>
-        <p>Nombre de la Empresa: Sistema de Gestión de Inventario</p>
-        <p>Dirección: Calle Principal #123</p>
-        <p>Teléfono: (123) 456-7890</p>
-        <p>Email: info@sisgestiondeinventario.com</p>
-    </div>
-    
-    <div class="invoice-details">
-        <h3>Detalles de la Factura</h3>
-        <p><strong>Número de Factura:</strong> {{ $compra->referencia }}</p>
-        <p><strong>Fecha:</strong> {{ $fecha }}</p>
-        <p><strong>Estado:</strong> {{ ucfirst($compra->estado) }}</p>
-    </div>
-    
-    <div class="customer-details">
-        <h3>Cliente</h3>
-        <p><strong>Nombre:</strong> {{ $compra->nombre_cliente }}</p>
-        <p><strong>Email:</strong> {{ $compra->email_cliente }}</p>
-        <p><strong>Dirección:</strong> {{ $compra->direccion_cliente }}</p>
-        <p><strong>Teléfono:</strong> {{ $compra->telefono_cliente }}</p>
-    </div>
-    
-    <h3>Productos</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Producto</th>
-                <th>Cantidad</th>
-                <th>Precio Unitario</th>
-                <th>Subtotal</th>
-            </tr>
-        </thead>
+    <h1>Comprobante de pedido</h1>
+    <div>{{ $compra->referencia }}, {{ $compra->created_at->format('d/m/Y H:i') }}</div>
+
+    <table class="datos">
+        <tr>
+            <td>
+                <h2>{{ config('tienda.nombre') }}</h2>
+                @if (config('tienda.nit'))NIT {{ config('tienda.nit') }}<br>@endif
+                {{ config('tienda.direccion') }}<br>{{ config('tienda.telefono') }}<br>{{ config('tienda.email') }}
+            </td>
+            <td>
+                <h2>Cliente</h2>
+                {{ $compra->nombre_cliente }}<br>{{ $compra->direccion_cliente }}<br>{{ $compra->telefono_cliente }}<br>{{ $compra->email_cliente }}
+            </td>
+        </tr>
+    </table>
+
+    <table class="items">
+        <thead><tr><th>Producto</th><th class="n">Cantidad</th><th class="n">Precio con IVA</th><th class="n">Total</th></tr></thead>
         <tbody>
-            @foreach($detalles as $detalle)
-            <tr>
-                <td>{{ $detalle->producto->nombre ?? 'Producto #' . $detalle->producto_id }}</td>
-                <td>{{ $detalle->cantidad }}</td>
-                <td>${{ number_format($detalle->precio, 2) }}</td>
-                <td>${{ number_format($detalle->subtotal, 2) }}</td>
-            </tr>
+            @foreach ($detalles as $d)
+                <tr><td>{{ $d->nombre }}</td><td class="n">{{ $d->cantidad }}</td><td class="n">@pesos($d->precio)</td><td class="n">@pesos($d->subtotal)</td></tr>
             @endforeach
         </tbody>
     </table>
-    
-    <div class="totals">
-        <table>
-            <tr>
-                <td><strong>Subtotal:</strong></td>
-                <td>${{ number_format($subtotal, 2) }}</td>
-            </tr>
-            <tr>
-                <td><strong>IVA (16%):</strong></td>
-                <td>${{ number_format($iva, 2) }}</td>
-            </tr>
-            <tr>
-                <td><strong>Total:</strong></td>
-                <td>${{ number_format($total, 2) }}</td>
-            </tr>
-        </table>
-    </div>
-    
-    <div style="clear: both;"></div>
-    
-    <div class="footer">
-        <p>Gracias por su compra. Para cualquier consulta relacionada con esta factura, por favor contáctenos.</p>
-        <p>Esta factura fue generada automáticamente y es válida sin firma ni sello.</p>
-    </div>
+
+    <table class="totales">
+        <tr><td>Base sin IVA</td><td class="n">@pesos($compra->subtotal)</td></tr>
+        <tr><td>IVA ({{ (float) $compra->iva_porcentaje }}%)</td><td class="n">@pesos($compra->iva)</td></tr>
+        <tr class="t"><td>Total</td><td class="n">@pesos($compra->total)</td></tr>
+    </table>
+
+    <p>Estado: {{ $compra->estado }}. Pago: {{ $compra->metodo_pago_texto }}, {{ $compra->pagado_en ? 'confirmado el '.$compra->pagado_en->format('d/m/Y') : 'sin confirmar' }}.</p>
+    <p class="nota">Este comprobante no reemplaza la factura electrónica de venta.</p>
 </body>
 </html>

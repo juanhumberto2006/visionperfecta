@@ -14,8 +14,7 @@ class ProductoController extends Controller
      */
     public function index()
     {
-        $productos = Producto::with('categoria')->get();
-        //return response()->json($productos);
+        $productos = Producto::conStock()->with('categoria')->get();
         return view('admin.productos.index', compact('productos'));
     }
 
@@ -28,135 +27,105 @@ class ProductoController extends Controller
         return view('admin.productos.create', compact('categorias'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    private function reglas(?int $id = null): array
+    {
+        return [
+            'categoria_id' => 'required|exists:categorias,id',
+            'codigo' => 'required|string|max:255|unique:productos,codigo'.($id ? ','.$id : ''),
+            'nombre' => 'required|string|max:255',
+            'descripcion' => 'required|string',
+            'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'imagen_url' => 'nullable|string|max:2000',
+            'precio_compra' => 'required|numeric|min:0|max:99999999',
+            'precio_venta' => 'required|numeric|min:0|max:99999999',
+            'stock_minimo' => 'required|integer|min:0',
+            'stock_maximo' => 'required|integer|gte:stock_minimo',
+            'unidad_medida' => 'required|string|max:255',
+            'estado' => 'required|boolean',
+        ];
+    }
+
+    /** Imagen nueva (archivo o URL) o null si no se envió ninguna. */
+    private function imagenEnviada(Request $request): ?string
+    {
+        if ($request->input('imagen_tipo') !== 'url' && $request->hasFile('imagen')) {
+            return $request->file('imagen')->store('imagenes/productos', 'public');
+        }
+
+        $url = trim((string) $request->input('imagen_url'));
+
+        return preg_match('#^https?://#i', $url) ? $url : null;
+    }
+
+    private function borrarImagenLocal(Producto $producto): void
+    {
+        if ($producto->imagen && ! $producto->tieneImagenExterna()) {
+            Storage::disk('public')->delete($producto->imagen);
+        }
+    }
+
     public function store(Request $request)
     {
-        $request->validate([
-            'categoria_id' => 'required|exists:categorias,id',
-            'codigo'       => 'required|unique:productos,codigo',
-            'nombre'       => 'required',
-            'descripcion'  => 'required',
-            'precio_compra' => 'required|numeric',
-            'precio_venta' => 'required|numeric',
-            'stock_minimo' => 'required|integer',
-            'stock_maximo' => 'required|integer',
-            'unidad_medida' => 'required',
-            'estado'       => 'required|boolean',
-        ]);
+        $datos = $request->validate($this->reglas());
+        unset($datos['imagen_url']);
+        $datos['imagen'] = $this->imagenEnviada($request);
 
-        $producto = new Producto();
-        $producto->categoria_id = $request->categoria_id;
-        $producto->codigo       = $request->codigo;
-        $producto->nombre       = $request->nombre;
-        $producto->descripcion  = $request->descripcion;
-        
-        // Manejar imagen: puede ser archivo o URL externa
-        $imagenInput = $request->input('imagen_url');
-        
-        if ($request->hasFile('imagen') && $request->file('imagen')->isValid()) {
-            $producto->imagen = $request->file('imagen')->store('imagenes/productos', 'public');
-        } elseif (!empty($imagenInput) && (str_starts_with($imagenInput, 'http://') || str_starts_with($imagenInput, 'https://'))) {
-            $producto->imagen = $imagenInput;
-        } else {
-            return back()->with('mensaje', 'Debe seleccionar una imagen o ingresar una URL')->with('icono', 'error');
+        if (! $datos['imagen']) {
+            return back()->withInput()->with('mensaje', 'Selecciona una imagen o escribe una URL')->with('icono', 'error');
         }
-        
-        $producto->precio_compra = $request->precio_compra;
-        $producto->precio_venta = $request->precio_venta;
-        $producto->stock_minimo = $request->stock_minimo;
-        $producto->stock_maximo = $request->stock_maximo;
-        $producto->unidad_medida = $request->unidad_medida;
-        $producto->estado       = $request->estado;
-        $producto->save();
+
+        Producto::create($datos);
 
         return redirect()->route('productos.index')
-            ->with('mensaje', 'Producto creado exitosamente')
+            ->with('mensaje', 'Producto creado. Registra una compra para agregarle stock.')
             ->with('icono', 'success');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($id)
     {
-        //echo $id;
-        $producto = Producto::find($id);
+        $producto = Producto::conStock()->with('categoria')->findOrFail($id);
+
         return view('admin.productos.show', compact('producto'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit($id)
     {
-        //echo $id;
-        $producto = Producto::find($id);
+        $producto = Producto::findOrFail($id);
         $categorias = Categoria::all();
+
         return view('admin.productos.edit', compact('producto', 'categorias'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, $id)
     {
-        // Debug to file
-        file_put_contents(storage_path('logs/debug.txt'), print_r($request->all(), true));
-        
-        $request->validate([
-            'categoria_id' => 'required|exists:categorias,id',
-            'codigo'       => 'required|unique:productos,codigo,'.$id,
-            'nombre'       => 'required',
-            'descripcion'  => 'required',
-            'imagen'       => 'nullable',
-            'precio_compra' => 'required|numeric',
-            'precio_venta' => 'required|numeric',
-            'stock_minimo' => 'required|integer',
-            'stock_maximo' => 'required|integer',
-            'unidad_medida' => 'required',
-            'estado'       => 'required|boolean',
-        ]);
-
         $producto = Producto::findOrFail($id);
-        $producto->categoria_id = $request->categoria_id;
-        $producto->codigo       = $request->codigo;
-        $producto->nombre       = $request->nombre;
-        $producto->descripcion  = $request->descripcion;
-        
-        // Manejar imagen: puede ser archivo o URL externa
-        $imagenInput = $request->input('imagen_url');
-        
-        if ($request->hasFile('imagen') && $request->file('imagen')->isValid()) {
-            $producto->imagen = $request->file('imagen')->store('imagenes/productos', 'public');
-        } elseif (!empty($imagenInput) && (str_starts_with($imagenInput, 'http://') || str_starts_with($imagenInput, 'https://'))) {
-            $producto->imagen = $imagenInput;
-        } else {
-            return back()->with('mensaje', 'Debe seleccionar una imagen o ingresar una URL válida')->with('icono', 'error');
+        $datos = $request->validate($this->reglas($producto->id));
+        unset($datos['imagen'], $datos['imagen_url']);
+
+        // Sin imagen nueva se conserva la actual.
+        $imagen = $this->imagenEnviada($request);
+        if ($imagen && $imagen !== $producto->imagen) {
+            $this->borrarImagenLocal($producto);
+            $datos['imagen'] = $imagen;
         }
-        
-        $producto->precio_compra = $request->precio_compra;
-        $producto->precio_venta = $request->precio_venta;
-        $producto->stock_minimo = $request->stock_minimo;
-        $producto->stock_maximo = $request->stock_maximo;
-        $producto->unidad_medida = $request->unidad_medida;
-        $producto->estado       = $request->estado;
-        $producto->save();
+
+        $producto->update($datos);
 
         return redirect()->route('productos.index')
             ->with('mensaje', 'Producto actualizado exitosamente')
             ->with('icono', 'success');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($id)
     {
-        
         $producto = Producto::findOrFail($id);
-        Storage::disk('public')->delete($producto->imagen); // Eliminar imagen del producto
+
+        if ($producto->lotes()->exists() || $producto->detalleCompras()->exists()) {
+            return back()->with('icono', 'error')
+                ->with('mensaje', 'Este producto tiene compras, ventas o stock. Para retirarlo de la tienda, edítalo y déjalo inactivo.');
+        }
+
+        $this->borrarImagenLocal($producto);
         $producto->delete();
 
         return redirect()->route('productos.index')

@@ -1,119 +1,69 @@
 @extends('layouts.shop')
 
+@section('title', 'Carrito')
+
 @section('content')
-<div class="container">
-    <h1 class="mb-4">Carrito de Compras</h1>
-    
-    @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    @endif
-    
-    @if(session('error'))
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        {{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    @endif
-    
-    @if(count($cart) > 0)
-    <div class="row">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Productos en el carrito</h5>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Producto</th>
-                                    <th>Precio</th>
-                                    <th>Cantidad</th>
-                                    <th>Subtotal</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($cart as $id => $item)
+    <h1 class="mb-4">Carrito</h1>
+
+    @if ($lineas->isEmpty())
+        <p>Tu carrito está vacío.</p>
+        <a href="{{ route('shop.catalog') }}" class="btn btn-primary">Ver catálogo</a>
+    @else
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>Producto</th><th>Cantidad</th><th class="text-end">Total</th><th><span class="visually-hidden">Quitar</span></th></tr></thead>
+                        <tbody>
+                            @foreach ($lineas as $l)
                                 <tr>
                                     <td>
-                                        <div class="d-flex align-items-center">
-                                            @php
-                                                $imagenUrl = $item['imagen'];
-                                                $isExternal = str_starts_with($imagenUrl, 'http://') || str_starts_with($imagenUrl, 'https://');
-                                            @endphp
-                                            <img src="{{ $isExternal ? $imagenUrl : asset('storage/' . $imagenUrl) }}" alt="{{ $item['nombre'] }}" class="img-thumbnail me-3" style="width: 50px; height: 50px; object-fit: cover;" onerror="this.src='{{ asset('img/no-image.png') }}'">
+                                        <div class="d-flex gap-3 align-items-center">
+                                            <img class="miniatura d-none d-sm-block" src="{{ $l->producto->imagen_url }}" alt="" onerror="this.onerror=null;this.src='{{ asset('img/sin-imagen.svg') }}'">
                                             <div>
-                                                <h6 class="mb-0">{{ $item['nombre'] }}</h6>
+                                                <a href="{{ route('shop.product', $l->producto->id) }}">{{ $l->producto->nombre }}</a><br>
+                                                <span class="text-muted">@pesos($l->precio) c/u</span>
+                                                @unless ($l->alcanza)
+                                                    <br><strong class="text-danger">{{ $l->producto->stock > 0 ? 'Solo quedan '.$l->producto->stock : 'Agotado: quítalo para continuar' }}</strong>
+                                                @endunless
                                             </div>
                                         </div>
                                     </td>
-                                    <td>${{ number_format($item['precio'], 2) }}</td>
                                     <td>
-                                        <form action="{{ route('cart.update') }}" method="POST" class="d-flex align-items-center">
+                                        <form action="{{ route('cart.update') }}" method="POST" class="d-flex gap-2">
                                             @csrf
-                                            <input type="hidden" name="producto_id" value="{{ $id }}">
-                                            <input type="number" name="cantidad" value="{{ $item['cantidad'] }}" min="1" class="form-control form-control-sm" style="width: 70px;">
-                                            <button type="submit" class="btn btn-sm btn-outline-primary ms-2"><i class="bi bi-arrow-repeat"></i></button>
+                                            <input type="hidden" name="producto_id" value="{{ $l->producto->id }}">
+                                            <input type="number" name="cantidad" value="{{ $l->cantidad }}" min="1" max="{{ max(1, $l->producto->stock) }}" class="form-control form-control-sm" style="width: 5rem" aria-label="Cantidad de {{ $l->producto->nombre }}" onchange="this.form.submit()">
+                                            <noscript><button class="btn btn-sm btn-outline-primary">Actualizar</button></noscript>
                                         </form>
                                     </td>
-                                    <td>${{ number_format($item['precio'] * $item['cantidad'], 2) }}</td>
-                                    <td>
-                                        <a href="{{ route('cart.remove', $id) }}" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a>
+                                    <td class="text-end">@pesos($l->total)</td>
+                                    <td class="text-end">
+                                        <form action="{{ route('cart.remove', $l->producto->id) }}" method="POST">
+                                            @csrf @method('DELETE')
+                                            <button class="btn btn-sm btn-link" aria-label="Quitar {{ $l->producto->nombre }}">Quitar</button>
+                                        </form>
                                     </td>
                                 </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
-                <div class="card-footer">
-                    <div class="d-flex justify-content-between">
-                        <a href="{{ route('shop.catalog') }}" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Seguir comprando</a>
-                        <a href="{{ route('cart.clear') }}" class="btn btn-outline-danger">Vaciar carrito</a>
-                    </div>
+                <div class="d-flex justify-content-between">
+                    <a href="{{ route('shop.catalog') }}" class="btn btn-outline-primary">Seguir comprando</a>
+                    <form action="{{ route('cart.clear') }}" method="POST">@csrf @method('DELETE')<button class="btn btn-link">Vaciar carrito</button></form>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="resumen">
+                    <x-totales :subtotal="$subtotal" :iva="$iva" :total="$total" />
+                    @if ($lineas->contains('alcanza', false))
+                        <p class="mt-3 mb-0">Ajusta las cantidades marcadas para continuar.</p>
+                    @else
+                        <a href="{{ route('checkout.index') }}" class="btn btn-primary w-100 mt-3">Continuar con el pedido</a>
+                    @endif
                 </div>
             </div>
         </div>
-        
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Resumen de compra</h5>
-                </div>
-                <div class="card-body">
-                    <div class="d-flex justify-content-between mb-3">
-                        <span>Subtotal:</span>
-                        <span>${{ number_format($total, 2) }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-3">
-                        <span>Impuestos:</span>
-                        <span>${{ number_format($total * 0.16, 2) }}</span>
-                    </div>
-                    <hr>
-                    <div class="d-flex justify-content-between mb-3 fw-bold">
-                        <span>Total:</span>
-                        <span>${{ number_format($total * 1.16, 2) }}</span>
-                    </div>
-                    <a href="{{ route('checkout.index') }}" class="btn btn-success w-100">Proceder al pago</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    @else
-    <div class="alert alert-info">
-        <h4 class="alert-heading">¡Tu carrito está vacío!</h4>
-        <p>No hay productos en tu carrito de compras.</p>
-        <hr>
-        <p class="mb-0">Explora nuestro catálogo para encontrar productos que te interesen.</p>
-        <div class="mt-3">
-            <a href="{{ route('shop.catalog') }}" class="btn btn-primary">Ver catálogo</a>
-        </div>
-    </div>
     @endif
-</div>
 @endsection

@@ -21,7 +21,7 @@
     <style>
         .main-sidebar .nav-sidebar .nav-link.active {
             background-color: #ffffff !important;
-            color: #2230ee !important;
+            color: #15181c !important;
         }
     </style>
 

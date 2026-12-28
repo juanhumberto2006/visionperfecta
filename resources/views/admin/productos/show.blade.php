@@ -17,7 +17,7 @@
     <div class="col-md-12">
         <div class="card  card-info">
             <div class="card-header">
-                <h3 class="card-title"><b>Datoss registrados</b></h3>
+                <h3 class="card-title"><b>Datos registrados</b></h3>
 
 
                 <!-- /.card-tools -->
@@ -31,13 +31,13 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="nombre">Categoria </label>
+                                    <label for="nombre">Categoría </label>
                                     <p>{{ $producto->categoria->nombre }}</p>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="codigo">Codigo ></label>
+                                    <label for="codigo">Código</label>
                                     <p>{{ $producto->codigo }}</p>
                                 </div>
                             </div>
@@ -51,32 +51,32 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label for="descripcion">Descripcion </label>
-                                    <p>{!! $producto->descripcion !!}</p>
+                                    <label for="descripcion">Descripción </label>
+                                    <p>{!! nl2br(e($producto->descripcion_texto)) !!}</p>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-md-2">
                                     <div class="form-group">
                                         <label for="precio_compra">Precio compra </label>
-                                        <p>{{ $producto->precio_compra }}</p>
+                                        <p>@pesos($producto->precio_compra)</p>
                                     </div>
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <label for="precio_venta">Precio de venta </label>
-                                        <p>{{ $producto->precio_venta }}</p>
+                                        <label for="precio_venta">Precio de venta sin IVA </label>
+                                        <p>@pesos($producto->precio_venta)</p>
                                     </div>
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <label for="stock_minimo">Stock minimo </label><br><br>
-                                        <p>{{ $producto->stock_minimo }}</p>
+                                        <label>Stock actual</label>
+                                        <p>{{ $producto->stock }} (mínimo {{ $producto->stock_minimo }})</p>
                                     </div>
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <label for="stock_maximo">Stock maximo </label>
+                                        <label for="stock_maximo">Stock máximo </label>
                                         <p>{{ $producto->stock_maximo }}</p>
                                     </div>
                                 </div>
@@ -105,11 +105,7 @@
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="imagen">Imagen del producto</label>
-                                    @php
-                                    $imagenUrl = $producto->imagen;
-                                    $isExternal = str_starts_with($imagenUrl, 'http://') || str_starts_with($imagenUrl, 'https://');
-                                @endphp
-                                <img src="{{ $isExternal ? $imagenUrl : asset('storage/' . $imagenUrl) }}" alt="{{ $producto->nombre }}" width="100%" height="auto" class="img-thumbnail" onerror="this.src='{{ asset('img/no-image.png') }}'">
+                                    <img src="{{ $producto->imagen_url }}" alt="{{ $producto->nombre }}" width="100%" height="auto" class="img-thumbnail" onerror="this.onerror=null;this.src='{{ asset('img/sin-imagen.svg') }}'">
                                 </div>
                             </div>
                         </div>

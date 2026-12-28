@@ -33,11 +33,11 @@ class ProveedorController extends Controller
         //return response()->json($request->all());
 
         $request->validate([
-            'empresa'   => 'required|string|max:255',
+            'empresa'   => 'required|string|max:100',
             'direccion' => 'required|string|max:255',
-            'nombre'    => 'required|string|max:255',
+            'nombre'    => 'required|string|max:100',
             'telefono'  => 'required|string|max:50',
-            'email'     => 'required|email|unique:proveedors,email',
+            'email'     => 'required|email|max:100|unique:proveedors,email',
         ]);
 
         $proveedor = new Proveedor();
@@ -79,11 +79,11 @@ class ProveedorController extends Controller
         //return response()->json($request->all());
 
         $validator = Validator::make($request->all(), [
-            'empresa'   => 'required|string|max:255',
+            'empresa'   => 'required|string|max:100',
             'direccion' => 'required|string|max:255',
-            'nombre'    => 'required|string|max:255',
+            'nombre'    => 'required|string|max:100',
             'telefono'  => 'required|string|max:50',
-            'email'     => 'required|email|unique:proveedors,email,' . $id,
+            'email'     => 'required|email|max:100|unique:proveedors,email,' . $id,
         ]);
 
         if ($validator->fails()) {
@@ -113,6 +113,9 @@ class ProveedorController extends Controller
     public function destroy($id)
     {
         $proveedor = Proveedor::findOrFail($id);
+        if ($proveedor->compras()->exists() || $proveedor->lotes()->exists()) {
+            return back()->with('mensaje', 'Este proveedor tiene compras o lotes registrados y no se puede eliminar.')->with('icono', 'error');
+        }
         $proveedor->delete();
 
         return redirect()->route('proveedores.index')

@@ -1,189 +1,103 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>{{ config('app.name', 'Laravel') }} - Tienda</title>
-
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
-
-    <!-- Scripts -->
+    <title>@hasSection('title')@yield('title') | @endif{{ config('tienda.nombre') }}</title>
+    <meta name="description" content="@yield('descripcion', 'Monturas, gafas de sol y lentes en '.config('tienda.nombre').'.')">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-
-    <!-- Estilos adicionales para la tienda -->
-    <style>
-        .product-card {
-            transition: transform 0.3s;
-            height: 100%;
-        }
-        .product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-        }
-        .product-img {
-            height: 200px;
-            object-fit: cover;
-        }
-        .cart-icon {
-            position: relative;
-        }
-        .cart-count {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background-color: #dc3545;
-            color: white;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-    </style>
 </head>
 <body>
-    <div id="app">
-        <nav class="navbar navbar-expand-md navbar-dark bg-primary shadow-sm">
-            <div class="container">
-                <a class="navbar-brand" href="{{ route('shop.index') }}">
-                    {{ config('app.name', 'Laravel') }} - Tienda
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+    <a class="saltar" href="#contenido">Ir al contenido</a>
 
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <!-- Left Side Of Navbar -->
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('shop.index') }}">Inicio</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('shop.catalog') }}">Catálogo</a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Categorías
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-                                @foreach(\App\Models\Categoria::all() as $categoria)
-                                <li><a class="dropdown-item" href="{{ route('shop.category', $categoria->id) }}">{{ $categoria->nombre }}</a></li>
-                                @endforeach
-                            </ul>
-                        </li>
-                    </ul>
+    <nav class="navbar navbar-expand-lg cabecera">
+        <div class="container">
+            <a class="navbar-brand" href="{{ route('shop.index') }}">
+                <img src="{{ asset('img/logo.svg') }}" alt="">{{ config('tienda.nombre') }}
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-                    <!-- Search Form -->
-                    <form class="d-flex mx-auto" action="{{ route('shop.search') }}" method="GET">
-                        <input class="form-control me-2" type="search" name="query" placeholder="Buscar productos..." aria-label="Search">
-                        <button class="btn btn-outline-light" type="submit">Buscar</button>
-                    </form>
-
-                    <!-- Right Side Of Navbar -->
-                    <ul class="navbar-nav ms-auto">
-                        <!-- Cart Link -->
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('cart.index') }}">
-                                <div class="cart-icon">
-                                    <i class="bi bi-cart3 fs-5"></i>
-                                    @if(session('cart') && count(session('cart')) > 0)
-                                    <span class="cart-count">{{ count(session('cart')) }}</span>
-                                    @endif
-                                </div>
-                            </a>
-                        </li>
-
-                        <!-- Authentication Links -->
-                        @guest
-                            @if (Route::has('login'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
-                                </li>
-                            @endif
-
-                            @if (Route::has('register'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
-                                </li>
-                            @endif
-                            
-                            <li class="nav-item">
-                                <a class="nav-link btn btn-sm btn-outline-warning ms-2" href="{{ route('login') }}?admin=1">
-                                    <i class="bi bi-shield-lock"></i> Acceso Administrador
-                                </a>
-                            </li>
-                        @else
-                            <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    {{ Auth::user()->name }}
-                                </a>
-
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('home') }}">
-                                        
-                                    </a>
-                                    <a class="dropdown-item" href="{{ route('logout') }}"
-                                       onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
-                                    </a>
-
-                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                        @csrf
-                                    </form>
-                                </div>
-                            </li>
-                        @endguest
-                    </ul>
-                </div>
-            </div>
-        </nav>
-
-        <main class="py-4">
-            @yield('content')
-        </main>
-
-        <footer class="bg-dark text-white py-4 mt-5">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-4">
-                        <h5>{{ config('app.name', 'Laravel') }}</h5>
-                        <p>Sistema de gestión de inventario y tienda en línea.</p>
-                    </div>
-                    <div class="col-md-4">
-                        <h5>Enlaces rápidos</h5>
-                        <ul class="list-unstyled">
-                            <li><a href="{{ route('shop.index') }}" class="text-white" >Inicio</a></li>
-                            <li><a href="{{ route('shop.catalog') }}" class="text-white">Catálogo</a></li>
-                            <li><a href="{{ route('cart.index') }}" class="text-white">Carrito</a></li>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="{{ route('shop.catalog') }}">Catálogo</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categorías</a>
+                        <ul class="dropdown-menu">
+                            @foreach ($menuCategorias as $c)
+                                <li><a class="dropdown-item" href="{{ route('shop.category', $c->id) }}">{{ $c->nombre }}</a></li>
+                            @endforeach
                         </ul>
-                    </div>
-                    <div class="col-md-4">
-                        <h5>Contacto</h5>
-                        <address>
-                            <p><i class="bi bi-geo-alt"></i> Dirección: Calle Principal CR 17-95</p>
-                            <p><i class="bi bi-telephone"></i> Teléfono: (313) 456-7890</p>
-                            <p><i class="bi bi-envelope"></i> Email: sisgestiondeinventario@gmail.com</p>
-                        </address>
-                    </div>
+                    </li>
+                </ul>
+
+                <form class="d-flex flex-grow-1 mx-lg-4 my-2 my-lg-0" action="{{ route('shop.search') }}" method="GET" role="search">
+                    <input class="form-control me-2" type="search" name="query" value="{{ request('query') }}" placeholder="Buscar por marca, modelo o código" aria-label="Buscar productos">
+                    <button class="btn btn-outline-primary" type="submit">Buscar</button>
+                </form>
+
+                <ul class="navbar-nav align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('cart.index') }}">Carrito
+                            @if ($unidadesCarrito > 0)<span class="cuenta-carrito">{{ $unidadesCarrito }}</span>@endif
+                        </a>
+                    </li>
+                    @guest
+                        <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Iniciar sesión</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ route('register') }}">Crear cuenta</a></li>
+                    @else
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ Auth::user()->name }}</a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                @if (Auth::user()->is_admin)
+                                    <a class="dropdown-item" href="{{ route('admin.index') }}">Panel de administración</a>
+                                @endif
+                                <a class="dropdown-item" href="{{ route('pedidos.index') }}">Mis pedidos</a>
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button class="dropdown-item" type="submit">Cerrar sesión</button>
+                                </form>
+                            </div>
+                        </li>
+                    @endguest
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main id="contenido">
+        @yield('portada')
+        <div class="container pt-4">
+            @foreach (['success' => 'success', 'error' => 'danger'] as $clave => $tipo)
+                @if (session($clave))
+                    <div class="alert alert-{{ $tipo }}" role="alert">{{ session($clave) }}</div>
+                @endif
+            @endforeach
+            @yield('content')
+        </div>
+    </main>
+
+    <footer class="pie-pagina">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <strong>{{ config('tienda.nombre') }}</strong>
+                    <p class="mb-0">{{ config('tienda.direccion') }}</p>
                 </div>
-                <hr>
-                <div class="text-center">
-                    <p>&copy; {{ date('Y') }} {{ config('app.name', 'Laravel') }}. Todos los derechos reservados.</p>
+                <div class="col-6 col-md-3">
+                    <a href="{{ route('shop.catalog') }}">Catálogo</a><br>
+                    <a href="{{ route('cart.index') }}">Carrito</a><br>
+                    @auth<a href="{{ route('pedidos.index') }}">Mis pedidos</a>@endauth
+                </div>
+                <div class="col-md-4">
+                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('tienda.telefono')) }}">{{ config('tienda.telefono') }}</a><br>
+                    <a href="mailto:{{ config('tienda.email') }}">{{ config('tienda.email') }}</a>
                 </div>
             </div>
-        </footer>
-    </div>
+        </div>
+    </footer>
 </body>
 </html>

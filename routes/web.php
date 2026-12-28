@@ -1,110 +1,82 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CompraController;
+use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ProveedorController;
+use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SucursalController;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
-// Ruta principal redirige a la tienda
-Route::get('/', [App\Http\Controllers\ShopController::class, 'index'])->name('shop.index');
+// Tienda
+Route::get('/', [ShopController::class, 'index'])->name('shop.index');
+Route::redirect('/shop', '/');
+Route::get('/shop/catalog', [ShopController::class, 'catalog'])->name('shop.catalog');
+Route::get('/shop/category/{id}', [ShopController::class, 'category'])->name('shop.category');
+Route::get('/shop/product/{id}', [ShopController::class, 'product'])->name('shop.product');
+Route::get('/shop/search', [ShopController::class, 'search'])->name('shop.search');
+
+// Carrito
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/{id}', [CartController::class, 'remove'])->whereNumber('id')->name('cart.remove');
+Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
 
 Auth::routes();
 
-// Rutas de administración
-Route::get('/home', [App\Http\Controllers\AdminController::class, 'index'])->name('home')->middleware('auth');
-Route::get('/admin', [App\Http\Controllers\AdminController::class, 'index'])->name('admin.index')->middleware('auth');
+// Clientes con sesión iniciada
+Route::middleware('auth')->group(function () {
+    Route::get('/home', [AdminController::class, 'inicio'])->name('home');
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    // block(): un doble clic no crea dos pedidos.
+    Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process')->block(15, 15);
+    Route::get('/mis-pedidos', [CheckoutController::class, 'pedidos'])->name('pedidos.index');
+    Route::get('/mis-pedidos/{referencia}', [CheckoutController::class, 'pedido'])->name('pedidos.show');
+    Route::get('/checkout/factura/{referencia}', [CheckoutController::class, 'descargarFactura'])->name('checkout.factura');
+});
 
-// Rutas de la tienda
-Route::get('/shop', [App\Http\Controllers\ShopController::class, 'index'])->name('shop.index');
-Route::get('/shop/catalog', [App\Http\Controllers\ShopController::class, 'catalog'])->name('shop.catalog');
-Route::get('/shop/category/{id}', [App\Http\Controllers\ShopController::class, 'category'])->name('shop.category');
-Route::get('/shop/product/{id}', [App\Http\Controllers\ShopController::class, 'product'])->name('shop.product');
-Route::get('/shop/search', [App\Http\Controllers\ShopController::class, 'search'])->name('shop.search');
+// Panel: solo administradores
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('admin.index');
 
-// Rutas del carrito
-Route::get('/cart', [App\Http\Controllers\CartController::class, 'index'])->name('cart.index');
-Route::post('/cart/add', [App\Http\Controllers\CartController::class, 'add'])->name('cart.add');
-Route::post('/cart/update', [App\Http\Controllers\CartController::class, 'update'])->name('cart.update');
-Route::get('/cart/remove/{id}', [App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
-Route::get('/cart/clear', [App\Http\Controllers\CartController::class, 'clear'])->name('cart.clear');
+    Route::get('/pedidos', [PedidoController::class, 'index'])->name('admin.pedidos.index');
+    Route::get('/pedidos/{id}', [PedidoController::class, 'show'])->name('admin.pedidos.show');
+    Route::post('/pedidos/{id}/pago', [PedidoController::class, 'pago'])->name('admin.pedidos.pago');
+    Route::post('/pedidos/{id}/estado', [PedidoController::class, 'estado'])->name('admin.pedidos.estado');
 
-// Rutas de checkout
-Route::get('/checkout', [App\Http\Controllers\CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout/process', [App\Http\Controllers\CheckoutController::class, 'process'])->name('checkout.process');
-Route::get('/checkout/paypal', [App\Http\Controllers\CheckoutController::class, 'paypal'])->name('checkout.paypal');
-Route::get('/checkout/complete', [App\Http\Controllers\CheckoutController::class, 'complete'])->name('checkout.complete');
-Route::get('/checkout/factura/{referencia}', [App\Http\Controllers\CheckoutController::class, 'descargarFactura'])->name('checkout.factura')->middleware('auth');
+    foreach (['categorias' => CategoriaController::class, 'sucursales' => SucursalController::class] as $uri => $controlador) {
+        Route::get("/$uri", [$controlador, 'index'])->name("$uri.index");
+        Route::get("/$uri/create", [$controlador, 'create'])->name("$uri.create");
+        Route::post("/$uri/create", [$controlador, 'store'])->name("$uri.store");
+        Route::get("/$uri/{id}", [$controlador, 'show'])->name("$uri.show");
+        Route::get("/$uri/{id}/edit", [$controlador, 'edit'])->name("$uri.edit");
+        Route::put("/$uri/{id}", [$controlador, 'update'])->name("$uri.update");
+        Route::delete("/$uri/{id}", [$controlador, 'destroy'])->name("$uri.destroy");
+    }
 
+    Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
+    Route::get('/productos/create', [ProductoController::class, 'create'])->name('productos.create');
+    Route::post('/productos/create', [ProductoController::class, 'store'])->name('productos.store');
+    Route::get('/producto/{id}', [ProductoController::class, 'show'])->name('producto.show');
+    Route::get('/producto/{id}/edit', [ProductoController::class, 'edit'])->name('producto.edit');
+    Route::put('/producto/{id}', [ProductoController::class, 'update'])->name('producto.update');
+    Route::delete('/producto/{id}', [ProductoController::class, 'destroy'])->name('producto.destroy');
 
-//rutas para categorias
-Route::get('/admin/categorias', [App\Http\Controllers\CategoriaController::class, 'index'])->name('categorias.index')->middleware('auth');
-//rutas para crear categorias
-Route::get('/admin/categorias/create', [App\Http\Controllers\CategoriaController::class, 'create'])->name('categorias.create')->middleware('auth');
-//rutas para guardar categorias
-Route::post('/admin/categorias/create', [App\Http\Controllers\CategoriaController::class, 'store'])->name('categorias.store')->middleware('auth');
-//rutas para mostrar categorias
-Route::get('/admin/categorias/{id}', [App\Http\Controllers\CategoriaController::class, 'show'])->name('categorias.show')->middleware('auth');
-//rutas para editar categorias
-Route::get('/admin/categorias/{id}/edit', [App\Http\Controllers\CategoriaController::class, 'edit'])->name('categorias.edit')->middleware('auth');
-//rutas para actualizar categorias
-Route::put('/admin/categorias/{id}', [App\Http\Controllers\CategoriaController::class, 'update'])->name('categorias.update')->middleware('auth');
-//rutas para eliminar categorias
-Route::delete('/admin/categorias/{id}', [App\Http\Controllers\CategoriaController::class, 'destroy'])->name('categorias.destroy')->middleware('auth');
+    Route::get('/proveedores', [ProveedorController::class, 'index'])->name('proveedores.index');
+    Route::post('/proveedor/create', [ProveedorController::class, 'store'])->name('proveedores.store');
+    Route::put('/proveedor/{id}', [ProveedorController::class, 'update'])->name('proveedores.update');
+    Route::delete('/proveedor/{id}', [ProveedorController::class, 'destroy'])->name('proveedores.destroy');
 
-
-
-//rutas para sucursales
-Route::get('/admin/sucursales', [App\Http\Controllers\SucursalController::class, 'index'])->name('sucursales.index')->middleware('auth');
-//rutas para crear sucursales
-Route::get('/admin/sucursales/create', [App\Http\Controllers\SucursalController::class, 'create'])->name('sucursales.create')->middleware('auth');
-//rutas para guardar sucursales
-Route::post('/admin/sucursales/create', [App\Http\Controllers\SucursalController::class, 'store'])->name('sucursales.store')->middleware('auth');
-//rutas para mostrar sucursales
-Route::get('/admin/sucursales/{id}', [App\Http\Controllers\SucursalController::class, 'show'])->name('sucursales.show')->middleware('auth');
-//rutas para editar sucursales
-Route::get('/admin/sucursales/{id}/edit', [App\Http\Controllers\SucursalController::class, 'edit'])->name('sucursales.edit')->middleware('auth');
-//rutas para actualizar sucursales
-Route::put('/admin/sucursales/{id}', [App\Http\Controllers\SucursalController::class, 'update'])->name('sucursales.update')->middleware('auth');
-//rutas para eliminar sucursales
-Route::delete('/admin/sucursales/{id}', [App\Http\Controllers\SucursalController::class, 'destroy'])->name('sucursales.destroy')->middleware('auth');
-
-
-
-
-//rutas para productos
-Route::get('/admin/productos', [App\Http\Controllers\ProductoController::class, 'index'])->name('productos.index')->middleware('auth');
-//rutas para crear productos
-Route::get('/admin/productos/create', [App\Http\Controllers\ProductoController::class, 'create'])->name('productos.create')->middleware('auth');
-//rutas para guardar productos
-Route::post('/admin/productos/create', [App\Http\Controllers\ProductoController::class, 'store'])->name('productos.store')->middleware('auth');
-//rutas para mostrar productos
-Route::get('/admin/producto/{id}', [App\Http\Controllers\ProductoController::class, 'show'])->name('producto.show')->middleware('auth');
-//rutas para editar productos
-Route::get('/admin/producto/{id}/edit', [App\Http\Controllers\ProductoController::class, 'edit'])->name('producto.edit')->middleware('auth');
-//rutas para actualizar productos
-Route::put('/admin/producto/{id}', [App\Http\Controllers\ProductoController::class, 'update'])->name('producto.update')->middleware('auth');
-//rutas para eliminar productos
-Route::delete('/admin/producto/{id}', [App\Http\Controllers\ProductoController::class, 'destroy'])->name('producto.destroy')->middleware('auth');
-
-
-
-
-
-//rutas para proveedores
-Route::get('/admin/proveedores', [App\Http\Controllers\ProveedorController::class, 'index'])->name('proveedores.index')->middleware('auth');
-//rutas para guardar proveedores
-Route::post('/admin/proveedor/create', [App\Http\Controllers\ProveedorController::class, 'store'])->name('proveedores.store')->middleware('auth');
-//rutas para actualizar proveedores
-Route::put('/admin/proveedor/{id}', [App\Http\Controllers\ProveedorController::class, 'update'])->name('proveedores.update')->middleware('auth');
-//rutas para eliminar proveedores
-Route::delete('/admin/proveedor/{id}', [App\Http\Controllers\ProveedorController::class, 'destroy'])->name('proveedores.destroy')->middleware('auth');
-
-
-
-
-//ruta para compras
-Route::get('/admin/compras', [App\Http\Controllers\CompraController::class, 'index'])->name('compras.index')->middleware('auth');
-//ruta para crear compras
-Route::get('/admin/compras/create', [App\Http\Controllers\CompraController::class, 'create'])->name('compras.create')->middleware('auth');
-//ruta para guardar compras
-Route::post('/admin/compras/create', [App\Http\Controllers\CompraController::class, 'store'])->name('compras.store')->middleware('auth');
-//ruta para mostrar compras
-Route::get('/admin/compra/{id}/edit', [App\Http\Controllers\CompraController::class, 'edit'])->name('compras.edit')->middleware('auth');
+    Route::get('/compras', [CompraController::class, 'index'])->name('compras.index');
+    Route::get('/compras/create', [CompraController::class, 'create'])->name('compras.create');
+    Route::post('/compras/create', [CompraController::class, 'store'])->name('compras.store');
+    Route::get('/compra/{id}', [CompraController::class, 'show'])->name('compras.show');
+    Route::get('/compra/{id}/edit', [CompraController::class, 'edit'])->name('compras.edit');
+    Route::delete('/compra/{id}', [CompraController::class, 'destroy'])->name('compras.destroy');
+});

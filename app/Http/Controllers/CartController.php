@@ -3,100 +3,72 @@
 namespace App\Http\Controllers;
 
 use App\Models\Producto;
+use App\Support\Carrito;
+use App\Support\Dinero;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
 
 class CartController extends Controller
 {
-    /**
-     * Display the cart contents.
-     */
+    public function __construct(private Carrito $carrito) {}
+
     public function index()
     {
-        $cart = Session::get('cart', []);
-        $total = 0;
-        
-        foreach ($cart as $item) {
-            $total += $item['precio'] * $item['cantidad'];
-        }
-        
-        return view('shop.cart', compact('cart', 'total'));
+        $lineas = $this->carrito->lineas();
+        $total = $lineas->sum('total');
+        [$subtotal, $iva] = Dinero::desglosar($total);
+
+        return view('shop.cart', compact('lineas', 'total', 'subtotal', 'iva'));
     }
 
-    /**
-     * Add a product to the cart.
-     */
     public function add(Request $request)
     {
-        $request->validate([
-            'producto_id' => 'required|exists:productos,id',
-            'cantidad' => 'required|integer|min:1',
+        $datos = $request->validate([
+            'producto_id' => 'required|integer',
+            'cantidad' => 'required|integer|min:1|max:9999',
         ]);
 
-        $producto = Producto::findOrFail($request->producto_id);
-        $cart = Session::get('cart', []);
-        
-        $id = $request->producto_id;
-        
-        if (isset($cart[$id])) {
-            $cart[$id]['cantidad'] += $request->cantidad;
-        } else {
-            $cart[$id] = [
-                'id' => $id,
-                'nombre' => $producto->nombre,
-                'precio' => $producto->precio_venta,
-                'cantidad' => $request->cantidad,
-                'imagen' => $producto->imagen,
-            ];
-        }
-        
-        Session::put('cart', $cart);
-        
-        return redirect()->route('cart.index')->with('success', 'Producto agregado al carrito');
+        $actual = $this->carrito->cantidades()[$datos['producto_id']] ?? 0;
+
+        return $this->guardar($datos['producto_id'], $actual + $datos['cantidad'], 'Producto agregado al carrito');
     }
 
-    /**
-     * Update the quantity of a product in the cart.
-     */
     public function update(Request $request)
     {
-        $request->validate([
-            'producto_id' => 'required',
-            'cantidad' => 'required|integer|min:1',
+        $datos = $request->validate([
+            'producto_id' => 'required|integer',
+            'cantidad' => 'required|integer|min:1|max:9999',
         ]);
 
-        $cart = Session::get('cart', []);
-        $id = $request->producto_id;
-        
-        if (isset($cart[$id])) {
-            $cart[$id]['cantidad'] = $request->cantidad;
-            Session::put('cart', $cart);
-        }
-        
-        return redirect()->route('cart.index')->with('success', 'Carrito actualizado');
+        return $this->guardar($datos['producto_id'], $datos['cantidad'], 'Cantidad actualizada');
     }
 
-    /**
-     * Remove a product from the cart.
-     */
-    public function remove($id)
+    private function guardar(int $id, int $cantidad, string $mensaje)
     {
-        $cart = Session::get('cart', []);
-        
-        if (isset($cart[$id])) {
-            unset($cart[$id]);
-            Session::put('cart', $cart);
+        $producto = Producto::activos()->conStock()->findOrFail($id);
+
+        if ($producto->stock < 1) {
+            return back()->with('error', "{$producto->nombre} está agotado.");
         }
-        
+        if ($cantidad > $producto->stock) {
+            return back()->with('error', "Solo hay {$producto->stock} unidades disponibles de {$producto->nombre}.");
+        }
+
+        $this->carrito->poner($id, $cantidad);
+
+        return redirect()->route('cart.index')->with('success', $mensaje);
+    }
+
+    public function remove(int $id)
+    {
+        $this->carrito->quitar($id);
+
         return redirect()->route('cart.index')->with('success', 'Producto eliminado del carrito');
     }
 
-    /**
-     * Clear the entire cart.
-     */
     public function clear()
     {
-        Session::forget('cart');
+        $this->carrito->vaciar();
+
         return redirect()->route('cart.index')->with('success', 'Carrito vaciado');
     }
 }

@@ -32,7 +32,7 @@
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="nombre">Categoria <b style="color: red">(*)</b></label>
+                                        <label for="nombre">Categoría <b style="color: red">(*)</b></label>
 
                                         <div class="input-group mb-3">
                                             <div class="input-group-prepend">
@@ -49,14 +49,14 @@
                                             </select>
 
                                         </div>
-                                        @error('nombre')
+                                        @error('categoria_id')
                                             <small style="color: red">{{ $message }}</small>
                                         @enderror
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="codigo">Codigo <b style="color: red">(*)</b></label>
+                                        <label for="codigo">Código <b style="color: red">(*)</b></label>
 
                                         <div class="input-group mb-3">
                                             <div class="input-group-prepend">
@@ -91,7 +91,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="form-group">
-                                        <label for="descripcion">Descripcion <b style="color: red">(*)</b></label>
+                                        <label for="descripcion">Descripción <b style="color: red">(*)</b></label>
                                             <div class="editor-wrapper">
                                                 <textarea name="descripcion" id="descripcion" >{{ old('descripcion', $producto->descripcion) }}</textarea>
                                             </div>
@@ -120,7 +120,7 @@
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <label for="precio_venta">Precio de venta <b style="color: red">(*)</b></label>
+                                        <label for="precio_venta">Precio de venta sin IVA <b style="color: red">(*)</b></label>
                                             <div class="input-group mb-3">
                                                 <div class="input-group-prepend">
                                                     <span class="input-group-text"><i class="fas fa-money-bill-wave"></i></span>
@@ -136,7 +136,7 @@
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <label for="stock_minimo">Stock minimo <b style="color: red">(*)</b></label>
+                                        <label for="stock_minimo">Stock mínimo <b style="color: red">(*)</b></label>
                                             <div class="input-group mb-3">
                                                 <div class="input-group-prepend">
                                                     <span class="input-group-text"><i class="fas fa-arrow-down"></i></span>
@@ -152,7 +152,7 @@
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <label for="stock_maximo">Stock maximo <b style="color: red">(*)</b></label>
+                                        <label for="stock_maximo">Stock máximo <b style="color: red">(*)</b></label>
                                             <div class="input-group mb-3">
                                                 <div class="input-group-prepend">
                                                     <span class="input-group-text"><i class="fas fa-arrow-up"></i></span>
@@ -175,13 +175,13 @@
                                                 </div>
                                                 <select name="unidad_medida" id="" class="form-control">
                                                     <option value="">Seleccione una unidad de medida</option>
-                                                    <option value="unidad"{{ $producto->unidad_medida == 'unidad' ? 'selected' : '' }}>Unidad</option>
-                                                    <option value="kg"{{ $producto->unidad_medida == 'kg' ? 'selected' : '' }}>Kg</option>
-                                                    <option value="litro"{{ $producto->unidad_medida == 'litro' ? 'selected' : '' }}>Litro</option>
-                                                    <option value="paquete"{{ $producto->unidad_medida == 'paquete' ? 'selected' : '' }}>Paquete</option>
+                                                    <option value="unidad" @selected(old('unidad_medida', $producto->unidad_medida) === 'unidad')>Unidad</option>
+                                                    <option value="kg" @selected(old('unidad_medida', $producto->unidad_medida) === 'kg')>Kg</option>
+                                                    <option value="litro" @selected(old('unidad_medida', $producto->unidad_medida) === 'litro')>Litro</option>
+                                                    <option value="paquete" @selected(old('unidad_medida', $producto->unidad_medida) === 'paquete')>Paquete</option>
                                                 </select>
                                             </div>
-                                        @error('stock_maximo')
+                                        @error('unidad_medida')
                                             <small style="color: red">{{ $message }}</small>
                                         @enderror
                                     </div>
@@ -194,12 +194,11 @@
                                                     <span class="input-group-text"><i class="fas fa-check-circle"></i></span>
                                                 </div>
                                                 <select name="estado" id="" class="form-control">
-                                                    <option value="">Seleccione una unidad de medida</option>
-                                                    <option value="1" {{ old('activa',$producto->estado) == 1 ? 'selected' : '' }}>Activo</option>
-                                                    <option value="0" {{ old('activa',$producto->estado) == 0 ? 'selected' : '' }}>Inactivo</option>
+                                                    <option value="1" {{ old('estado', $producto->estado) == 1 ? 'selected' : '' }}>Activo</option>
+                                                    <option value="0" {{ old('estado', $producto->estado) == 0 ? 'selected' : '' }}>Inactivo</option>
                                                 </select>
                                             </div>
-                                        @error('stock_maximo')
+                                        @error('estado')
                                             <small style="color: red">{{ $message }}</small>
                                         @enderror
                                     </div>
@@ -213,7 +212,7 @@
                                 <div class="col-md-12">
                                     <div class="form-group">
                                         <label for="imagen">Imagen del producto</label>
-                                        <p class="text-muted small">Selecciona una opción:</p>
+                                        <p class="text-muted small">Si no eliges otra, se conserva la actual.</p>
                                         
                                         <div class="mb-2">
                                             <div class="custom-control custom-radio custom-control-inline">
@@ -242,16 +241,13 @@
                                                     <span class="input-group-text"><i class="fas fa-link"></i></span>
                                                 </div>
                                                 <input style="text-align: center;" type="text" class="form-control"
-                                                    id="imagen_url" name="imagen_url" placeholder="https://images.unsplash.com/..." value="{{ $producto->imagen }}"> 
+                                                    id="imagen_url" name="imagen_url" placeholder="https://images.unsplash.com/..." value="{{ old('imagen_url', $producto->tieneImagenExterna() ? $producto->imagen : '') }}"> 
                                             </div>
                                         </div>
 
+                                        @error('imagen')<small style="color: red">{{ $message }}</small>@enderror
                                         <br>
-                                        @php
-                                            $imagenUrl = $producto->imagen;
-                                            $isExternal = str_starts_with($imagenUrl, 'http://') || str_starts_with($imagenUrl, 'https://');
-                                        @endphp
-                                        <img id="ImgPreview" src="{{ $isExternal ? $imagenUrl : asset('storage/' . $producto->imagen) }}" width="100%" height="auto" alt="Vista previa de la imagen" onerror="this.src='{{ asset('img/no-image.png') }}'">
+                                        <img id="ImgPreview" src="{{ $producto->imagen_url }}" width="100%" height="auto" alt="Vista previa de la imagen" onerror="this.onerror=null;this.src='{{ asset('img/sin-imagen.svg') }}'">
                                         <script>
                                             function previewImage(event) {
                                                 var input = event.target;

@@ -12,6 +12,7 @@ class Movimiento_Inventario extends Model
         'producto_id',
         'lote_id',
         'sucursal_id',
+        'compra_id',
         'tipo_movimiento',
         'cantidad',
         'fecha',

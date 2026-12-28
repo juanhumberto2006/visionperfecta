@@ -40,6 +40,12 @@ class RegisterController extends Controller
         $this->middleware('guest');
     }
 
+    /** Quien venía a pagar vuelve al pago. */
+    protected function registered(\Illuminate\Http\Request $request, $user)
+    {
+        return redirect()->intended(route('shop.index'));
+    }
+
     /**
      * Get a validator for an incoming registration request.
      *

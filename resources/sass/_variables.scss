@@ -1,7 +1,27 @@
-// Body
-$body-bg: #f8fafc;
+// Paleta: la prueba duocromática de la óptica (letras negras sobre rojo y verde).
+$tinta: #15181c;
+$rojo: #f2553d;
+$verde: #45bd7d;
+$cristal: #f3f6f5;
+$linea: #d5dcda;
 
-// Typography
-$font-family-sans-serif: 'Nunito', sans-serif;
-$font-size-base: 0.9rem;
-$line-height-base: 1.6;
+$primary: $tinta;
+$success: #14713f;
+$danger: #b92f1b;
+$dark: $tinta;
+
+$body-bg: #fff;
+$body-color: $tinta;
+$border-color: $linea;
+$link-color: $tinta;
+$text-muted: #56605d;
+
+$font-family-sans-serif: 'Archivo Variable', system-ui, sans-serif;
+$font-size-base: 1rem;
+$line-height-base: 1.55;
+$headings-font-weight: 700;
+
+$border-radius: 4px;
+$border-radius-sm: 3px;
+$border-radius-lg: 4px;
+$focus-ring-color: rgba($verde, .6);

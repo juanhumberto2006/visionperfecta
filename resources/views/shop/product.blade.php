@@ -1,90 +1,51 @@
 @extends('layouts.shop')
 
+@section('title', $producto->nombre)
+@section('descripcion', Str::limit($producto->descripcion_texto, 150))
+
 @section('content')
-<div class="container">
-    <nav aria-label="breadcrumb" class="mb-4">
+    <nav aria-label="Ruta" class="mb-4">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('shop.index') }}">Inicio</a></li>
             <li class="breadcrumb-item"><a href="{{ route('shop.catalog') }}">Catálogo</a></li>
             <li class="breadcrumb-item"><a href="{{ route('shop.category', $producto->categoria_id) }}">{{ $producto->categoria->nombre }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ $producto->nombre }}</li>
         </ol>
     </nav>
 
-    <div class="row mb-5">
-        <!-- Product Image -->
-        <div class="col-md-5">
-            @php
-                    $imagenUrl = $producto->imagen;
-                    $isExternal = str_starts_with($imagenUrl, 'http://') || str_starts_with($imagenUrl, 'https://');
-                @endphp
-                <img src="{{ $isExternal ? $imagenUrl : asset('storage/' . $imagenUrl) }}" class="img-fluid rounded" alt="{{ $producto->nombre }}" onerror="this.src='{{ asset('img/no-image.png') }}'">
+    <div class="row g-5 mb-5">
+        <div class="col-md-6">
+            <img src="{{ $producto->imagen_url }}" class="ficha-foto" alt="{{ $producto->nombre }}" onerror="this.onerror=null;this.src='{{ asset('img/sin-imagen.svg') }}'">
         </div>
-        
-        <!-- Product Details -->
-        <div class="col-md-7">
-            <h1 class="mb-3">{{ $producto->nombre }}</h1>
-            <p class="text-muted mb-3">Código: {{ $producto->codigo }}</p>
-            <p class="fs-4 fw-bold text-primary mb-3">${{ number_format($producto->precio_venta, 2) }}</p>
-            <p class="mb-4">{{ $producto->descripcion }}</p>
-            
-            <div class="mb-4">
-                <p><strong>Categoría:</strong> {{ $producto->categoria->nombre }}</p>
-                <p><strong>Unidad de medida:</strong> {{ $producto->unidad_medida }}</p>
-            </div>
-            
-            <form action="{{ route('cart.add') }}" method="POST" class="mb-4">
-                @csrf
-                <input type="hidden" name="producto_id" value="{{ $producto->id }}">
-                <div class="row g-3 align-items-center">
-                    <div class="col-auto">
-                        <label for="cantidad" class="col-form-label">Cantidad:</label>
+        <div class="col-md-6">
+            <h1>{{ $producto->nombre }}</h1>
+            <p class="fs-3 precio mb-0">@pesos($producto->precio_publico)</p>
+            <p class="text-muted">IVA incluido</p>
+            <p style="white-space: pre-line; max-width: 60ch">{{ $producto->descripcion_texto }}</p>
+            <p class="text-muted">Código {{ $producto->codigo }}</p>
+
+            @if ($producto->stock > 0)
+                <p>{{ $producto->stock <= 3 ? 'Quedan '.$producto->stock.' en existencia' : 'Disponible' }}</p>
+                <form action="{{ route('cart.add') }}" method="POST" class="d-flex gap-2 align-items-end">
+                    @csrf
+                    <input type="hidden" name="producto_id" value="{{ $producto->id }}">
+                    <div>
+                        <label for="cantidad" class="form-label">Cantidad</label>
+                        <input type="number" id="cantidad" name="cantidad" class="form-control" style="width: 6rem" value="1" min="1" max="{{ $producto->stock }}">
                     </div>
-                    <div class="col-auto">
-                        <input type="number" id="cantidad" name="cantidad" class="form-control" value="1" min="1">
-                    </div>
-                    <div class="col-auto">
-                        <button type="submit" class="btn btn-primary"><i class="bi bi-cart-plus"></i> Añadir al carrito</button>
-                    </div>
-                </div>
-            </form>
+                    <button type="submit" class="btn btn-primary">Agregar al carrito</button>
+                </form>
+            @else
+                <p><strong>Agotado.</strong> Escríbenos a <a href="mailto:{{ config('tienda.email') }}">{{ config('tienda.email') }}</a> para saber cuándo llega.</p>
+            @endif
         </div>
     </div>
-    
-    <!-- Related Products -->
-    @if(count($relacionados) > 0)
-    <div class="mb-5">
-        <h3 class="mb-4">Productos relacionados</h3>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-            @foreach($relacionados as $relacionado)
-            <div class="col">
-                <div class="card h-100 product-card">
-                    @php
-                                        $relacionadoUrl = $relacionado->imagen;
-                                        $isExternalRel = str_starts_with($relacionadoUrl, 'http://') || str_starts_with($relacionadoUrl, 'https://');
-                                    @endphp
-                                    <img src="{{ $isExternalRel ? $relacionadoUrl : asset('storage/' . $relacionadoUrl) }}" class="card-img-top product-img" alt="{{ $relacionado->nombre }}" onerror="this.src='{{ asset('img/no-image.png') }}'">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ $relacionado->nombre }}</h5>
-                        <p class="card-text text-truncate">{{ $relacionado->descripcion }}</p>
-                        <p class="card-text fw-bold text-primary">${{ number_format($relacionado->precio_venta, 2) }}</p>
-                    </div>
-                    <div class="card-footer bg-white border-top-0">
-                        <div class="d-flex justify-content-between">
-                            <a href="{{ route('shop.product', $relacionado->id) }}" class="btn btn-outline-primary">Ver detalles</a>
-                            <form action="{{ route('cart.add') }}" method="POST">
-                                @csrf
-                                <input type="hidden" name="producto_id" value="{{ $relacionado->id }}">
-                                <input type="hidden" name="cantidad" value="1">
-                                <button type="submit" class="btn btn-primary"><i class="bi bi-cart-plus"></i></button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
+
+    @if ($relacionados->isNotEmpty())
+        <h2 class="mb-4">También en {{ $producto->categoria->nombre }}</h2>
+        <div class="row row-cols-2 row-cols-lg-4 g-4">
+            @foreach ($relacionados as $r)
+                <div class="col"><x-tarjeta-producto :producto="$r" /></div>
             @endforeach
         </div>
-    </div>
     @endif
-</div>
 @endsection

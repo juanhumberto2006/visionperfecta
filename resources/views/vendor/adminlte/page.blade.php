@@ -59,11 +59,12 @@
     @if (($mensaje = Session::get('mensaje')) && ($icono = Session::get('icono')))    
        <script>
         Swal.fire({
+            toast: true,
             position: "top-end",
-            icon: "{{ $icono }}",
-            title: "{{ $mensaje }}",
+            icon: @json($icono),
+            title: @json($mensaje),
             showConfirmButton: false,
-            timer: 4000
+            timer: 6000
         });
     </script> 
     @endif

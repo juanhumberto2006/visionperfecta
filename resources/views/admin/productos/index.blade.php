@@ -33,12 +33,12 @@
                                 <th>Categoría</th>
                                 <th>Código</th>
                                 <th>Nombre</th>
-                                <th>Descripción</th>
                                 <th>Imagen</th>
                                 <th>Precio compra</th>
-                                <th>Precio venta</th>
-                                <th>Stock mínimo</th>
-                                <th>Stock máximo</th>
+                                <th>Precio venta sin IVA</th>
+                                <th>Stock</th>
+                                <th>Mínimo</th>
+                                <th>Máximo</th>
                                 <th>Unidad de medida</th>
                                 <th>Estado</th>
                                 <th>Acciones</th>
@@ -51,21 +51,16 @@
                                     <td>{{ $producto->categoria->nombre }}</td>
                                     <td>{{ $producto->codigo }}</td>
                                     <td>{{ $producto->nombre }}</td>
-                                    <td>{!! $producto->descripcion !!}</td>
                                     <td>
-                                        @php
-                                            $imagenUrl = $producto->imagen;
-                                            $isExternal = str_starts_with($imagenUrl, 'http://') || str_starts_with($imagenUrl, 'https://');
-                                        @endphp
-                                        <img src="{{ $isExternal ? $imagenUrl : asset('storage/' . $imagenUrl) }}" 
+                                        <img src="{{ $producto->imagen_url }}" 
                                              alt="{{ $producto->nombre }}" 
-                                             width="100%" 
-                                             height="auto" 
+                                             width="90" 
                                              class="img-thumbnail"
-                                             onerror="this.src='{{ asset('img/no-image.png') }}'">
+                                             onerror="this.onerror=null;this.src='{{ asset('img/sin-imagen.svg') }}'">
                                     </td>
-                                    <td>{{ $producto->precio_compra }}</td>
-                                    <td>{{ $producto->precio_venta }}</td>
+                                    <td>@pesos($producto->precio_compra)</td>
+                                    <td>@pesos($producto->precio_venta)</td>
+                                    <td>@if ($producto->stock <= $producto->stock_minimo)<strong class="text-danger">{{ $producto->stock }} (bajo)</strong>@else{{ $producto->stock }}@endif</td>
                                     <td>{{ $producto->stock_minimo }}</td>
                                     <td>{{ $producto->stock_maximo }}</td>
                                     <td>{{ $producto->unidad_medida }}</td>

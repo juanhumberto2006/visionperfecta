@@ -32,7 +32,7 @@
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="nombre">Categoria <b style="color: red">(*)</b></label>
+                                        <label for="nombre">Categoría <b style="color: red">(*)</b></label>
 
                                         <div class="input-group mb-3">
                                             <div class="input-group-prepend">
@@ -49,14 +49,14 @@
                                             </select>
 
                                         </div>
-                                        @error('nombre')
+                                        @error('categoria_id')
                                             <small style="color: red">{{ $message }}</small>
                                         @enderror
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="codigo">Codigo <b style="color: red">(*)</b></label>
+                                        <label for="codigo">Código <b style="color: red">(*)</b></label>
 
                                         <div class="input-group mb-3">
                                             <div class="input-group-prepend">
@@ -91,7 +91,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="form-group">
-                                        <label for="descripcion">Descripcion <b style="color: red">(*)</b></label>
+                                        <label for="descripcion">Descripción <b style="color: red">(*)</b></label>
                                             <div class="editor-wrapper">
                                                 <textarea name="descripcion" id="descripcion" ></textarea>
                                             </div>
@@ -120,7 +120,7 @@
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <label for="precio_venta">Precio de venta <b style="color: red">(*)</b></label>
+                                        <label for="precio_venta">Precio de venta sin IVA <b style="color: red">(*)</b></label>
                                             <div class="input-group mb-3">
                                                 <div class="input-group-prepend">
                                                     <span class="input-group-text"><i class="fas fa-money-bill-wave"></i></span>
@@ -136,7 +136,7 @@
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <label for="stock_minimo">Stock minimo <b style="color: red">(*)</b></label>
+                                        <label for="stock_minimo">Stock mínimo <b style="color: red">(*)</b></label>
                                             <div class="input-group mb-3">
                                                 <div class="input-group-prepend">
                                                     <span class="input-group-text"><i class="fas fa-arrow-down"></i></span>
@@ -152,7 +152,7 @@
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <label for="stock_maximo">Stock maximo <b style="color: red">(*)</b></label>
+                                        <label for="stock_maximo">Stock máximo <b style="color: red">(*)</b></label>
                                             <div class="input-group mb-3">
                                                 <div class="input-group-prepend">
                                                     <span class="input-group-text"><i class="fas fa-arrow-up"></i></span>
@@ -181,7 +181,7 @@
                                                     <option value="paquete">Paquete</option>
                                                 </select>
                                             </div>
-                                        @error('stock_maximo')
+                                        @error('unidad_medida')
                                             <small style="color: red">{{ $message }}</small>
                                         @enderror
                                     </div>
@@ -194,12 +194,11 @@
                                                     <span class="input-group-text"><i class="fas fa-check-circle"></i></span>
                                                 </div>
                                                 <select name="estado" id="" class="form-control">
-                                                    <option value="">Seleccione una unidad de medida</option>
                                                     <option value="1" {{ old('activa') == 1 ? 'selected' : '' }}>Activo</option>
                                                     <option value="0" {{ old('activa') == 0 ? 'selected' : '' }}>Inactivo</option>
                                                 </select>
                                             </div>
-                                        @error('stock_maximo')
+                                        @error('estado')
                                             <small style="color: red">{{ $message }}</small>
                                         @enderror
                                     </div>
@@ -246,6 +245,7 @@
                                             </div>
                                         </div>
 
+                                        @error('imagen')<small style="color: red">{{ $message }}</small>@enderror
                                         <br>
                                         <img id="ImgPreview" src="#" width="100%" height="auto" alt="Vista previa de la imagen" style="display: none;">
                                         <script>

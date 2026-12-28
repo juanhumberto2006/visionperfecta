@@ -33,9 +33,9 @@ class SucursalController extends Controller
     {
 
         $request->validate([
-            'nombre' => 'required|string|max:255',
-            'direccion' => 'required',
-            'telefono' => 'required',
+            'nombre' => 'required|string|max:100',
+            'direccion' => 'required|string|max:100',
+            'telefono' => 'required|string|max:100',
             'activa' => 'required|boolean',
         ]);
         $sucursal = new Sucursal();
@@ -56,7 +56,7 @@ class SucursalController extends Controller
     public function show($id)
     {
         //echo " Mostrar sucursar con ID: $id";
-        $sucursal = Sucursal::find($id);
+        $sucursal = Sucursal::findOrFail($id);
         return view('admin.sucursales.show', compact('sucursal'));
     }
 
@@ -65,7 +65,7 @@ class SucursalController extends Controller
      */
     public function edit($id)
     {
-        $sucursal = Sucursal::find($id);
+        $sucursal = Sucursal::findOrFail($id);
         return view('admin.sucursales.edit', compact('sucursal'));
     }
 
@@ -76,13 +76,13 @@ class SucursalController extends Controller
     {
         //
         $request->validate([
-            'nombre' => 'required|string|max:255',
-            'direccion' => 'required',
-            'telefono' => 'required',
+            'nombre' => 'required|string|max:100',
+            'direccion' => 'required|string|max:100',
+            'telefono' => 'required|string|max:100',
             'activa' => 'required|boolean',
         ]);
 
-        $sucursal = Sucursal::find($id);
+        $sucursal = Sucursal::findOrFail($id);
         $sucursal->nombre = $request->nombre;
         $sucursal->direccion = $request->direccion;
         $sucursal->telefono = $request->telefono;
@@ -100,6 +100,9 @@ class SucursalController extends Controller
     public function destroy($id)
     {
         $sucursal = Sucursal::findOrFail($id);
+        if ($sucursal->inventarioSucursalLotes()->exists() || $sucursal->movimientosInventario()->exists()) {
+            return back()->with('mensaje', 'Esta sucursal tiene inventario registrado. Puedes editarla y dejarla inactiva.')->with('icono', 'error');
+        }
         $sucursal->delete();
         
         return redirect()->route('sucursales.index')

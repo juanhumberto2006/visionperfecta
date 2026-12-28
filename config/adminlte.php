@@ -14,7 +14,7 @@ return [
     |
     */
 
-    'title' => 'Sistema de inventario',
+    'title' => 'Visión Perfecta',
     'title_prefix' => '',
     'title_postfix' => '',
 
@@ -63,12 +63,12 @@ return [
     |
     */
 
-    'logo' => '<b>SIS</b>  INVENTARIO',
-    'logo_img' => 'vendor/adminlte/dist/img/AdminLTELogo.png',
-    'logo_img_class' => 'brand-image img-circle elevation-3',
+    'logo' => 'Visión Perfecta',
+    'logo_img' => 'img/logo-admin.svg',
+    'logo_img_class' => 'brand-image',
     'logo_img_xl' => null,
     'logo_img_xl_class' => 'brand-image-xs',
-    'logo_img_alt' => 'Admin Logo',
+    'logo_img_alt' => '',
 
     /*
     |--------------------------------------------------------------------------
@@ -110,7 +110,7 @@ return [
     */
 
     'preloader' => [
-        'enabled' => true,
+        'enabled' => false,
         'mode' => 'fullscreen',
         'img' => [
             'path' => 'vendor/adminlte/dist/img/AdminLTELogo.png',
@@ -171,12 +171,12 @@ return [
     |
     */
 
-    'classes_auth_card' => 'card-outline card-primary',
+    'classes_auth_card' => '',
     'classes_auth_header' => '',
     'classes_auth_body' => '',
     'classes_auth_footer' => '',
     'classes_auth_icon' => '',
-    'classes_auth_btn' => 'btn-flat btn-primary',
+    'classes_auth_btn' => 'btn-dark',
 
     /*
     |--------------------------------------------------------------------------
@@ -200,7 +200,7 @@ return [
     'classes_sidebar_nav' => '',
     'classes_topnav' => 'navbar-white navbar-light',
     'classes_topnav_nav' => 'navbar-expand',
-    'classes_topnav_container' => 'container',
+    'classes_topnav_container' => 'container-fluid',
 
     /*
     |--------------------------------------------------------------------------
@@ -306,51 +306,15 @@ return [
             'topnav_right' => true,
         ],
 
-        // Sidebar items:
-       
-         
-        ['header' => 'Menú'],
-        
-        [
-            'text' => 'Sucursales',
-            'url' => 'admin/sucursales',
-            'icon' => 'fas fa-fw fa-building',
-            'classes' => 'bg-blue text-white',
-            'active' => ['admin/sucursales*'],
-            
-        ],
-        [
-            'text' => 'Categorias',
-            'url' => 'admin/categorias',
-            'icon' => 'fas fa-fw fa-list',
-            'classes' => 'bg-blue text-white',
-            'active' => ['admin/categorias*'],
-        ],
-        [
-            'text' => 'Productos',
-            'url' => 'admin/productos',
-            'icon' => 'fas fa-fw fa-box',
-            'classes' => 'bg-blue text-white',
-            'active' => ['admin/productos*'],
-        ],
-        [
-            'text' => 'Proveedores',
-            'url' => 'admin/proveedores',
-            'icon' => 'fas fa-fw fa-truck',
-            'classes' => 'bg-blue text-white',
-            'active' => ['admin/proveedores*'],
-        ],
-        [
-            'text' => 'Compras',
-            'url' => 'admin/compras',
-            'icon' => 'fas fa-fw fa-shopping-cart',
-            'classes' => 'bg-blue text-white',
-            'active' => ['admin/compras*'],
-        ],  
-
-        
-        
-        
+        // Barra lateral
+        ['text' => 'Panel', 'url' => 'admin', 'icon' => 'fas fa-fw fa-chart-bar', 'active' => ['admin']],
+        ['text' => 'Pedidos', 'url' => 'admin/pedidos', 'icon' => 'fas fa-fw fa-shopping-bag', 'active' => ['admin/pedidos*']],
+        ['text' => 'Compras', 'url' => 'admin/compras', 'icon' => 'fas fa-fw fa-truck-loading', 'active' => ['admin/compra*']],
+        ['text' => 'Productos', 'url' => 'admin/productos', 'icon' => 'fas fa-fw fa-glasses', 'active' => ['admin/producto*']],
+        ['text' => 'Categorías', 'url' => 'admin/categorias', 'icon' => 'fas fa-fw fa-tags', 'active' => ['admin/categorias*']],
+        ['text' => 'Proveedores', 'url' => 'admin/proveedores', 'icon' => 'fas fa-fw fa-address-book', 'active' => ['admin/proveedores*']],
+        ['text' => 'Sucursales', 'url' => 'admin/sucursales', 'icon' => 'fas fa-fw fa-store', 'active' => ['admin/sucursales*']],
+        ['text' => 'Ver la tienda', 'url' => '/', 'icon' => 'fas fa-fw fa-external-link-alt', 'active' => ['tienda']],
     ],
 
     /*
@@ -555,5 +519,5 @@ return [
     |
     */
 
-    'livewire' => false,
+    'livewire' => true,
 ];

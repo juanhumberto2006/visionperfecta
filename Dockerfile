@@ -40,10 +40,15 @@ WORKDIR /var/www
 COPY composer.json composer.lock ./
 
 # Install PHP dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+# --no-scripts: artisan todavía no se ha copiado
+RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction
 
 # Copy application files
 COPY . .
+
+# Autoload y descubrimiento de paquetes, ya con el código completo
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && composer dump-autoload --no-dev --optimize
 
 # Copy built frontend assets
 COPY --from=assets /app/public/build /var/www/public/build

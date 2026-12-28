@@ -21,7 +21,16 @@ class Lote extends Model
         'estado'
     ];
 
-    public function produto()
+    /** Lotes activos, con unidades y sin vencer. */
+    public function scopeVigentes($query)
+    {
+        return $query->where('estado', true)
+            ->where('cantidad_actual', '>', 0)
+            ->where(fn ($q) => $q->whereNull('fecha_vencimiento')
+                ->orWhereDate('fecha_vencimiento', '>=', today()));
+    }
+
+    public function producto()
     {
         return $this->belongsTo(Producto::class);
     }

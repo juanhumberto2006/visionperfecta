@@ -4,49 +4,29 @@ namespace App\Services;
 
 use App\Models\Compra;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\View;
 
 class FacturaPDFService
 {
-    /**
-     * Genera una factura en PDF para una compra
-     *
-     * @param Compra $compra
-     * @return \Illuminate\Http\Response
-     */
-    public function generarFactura(Compra $compra)
+    private function pdf(Compra $compra)
     {
-        $data = [
+        return Pdf::loadView('pdf.factura', [
             'compra' => $compra,
-            'detalles' => $compra->detalles,
-            'fecha' => $compra->fecha ?? $compra->created_at->format('Y-m-d'),
-            'subtotal' => $compra->total,
-            'iva' => $compra->total * 0.16,
-            'total' => $compra->total * 1.16,
-        ];
-
-        $pdf = PDF::loadView('pdf.factura', $data);
-        return $pdf->download('factura-' . $compra->referencia . '.pdf');
+            'detalles' => $compra->detallesAgrupados(),
+        ]);
     }
 
-    /**
-     * Genera una factura en PDF y la devuelve como string
-     *
-     * @param Compra $compra
-     * @return string
-     */
-    public function generarFacturaString(Compra $compra)
+    public function generarFactura(Compra $compra)
     {
-        $data = [
-            'compra' => $compra,
-            'detalles' => $compra->detalles,
-            'fecha' => $compra->fecha ?? $compra->created_at->format('Y-m-d'),
-            'subtotal' => $compra->total,
-            'iva' => $compra->total * 0.16,
-            'total' => $compra->total * 1.16,
-        ];
+        return $this->pdf($compra)->download($this->nombre($compra));
+    }
 
-        $pdf = PDF::loadView('pdf.factura', $data);
-        return $pdf->output();
+    public function generarFacturaString(Compra $compra): string
+    {
+        return $this->pdf($compra)->output();
+    }
+
+    public function nombre(Compra $compra): string
+    {
+        return 'pedido-'.$compra->referencia.'.pdf';
     }
 }

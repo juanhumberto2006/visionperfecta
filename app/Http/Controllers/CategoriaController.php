@@ -43,7 +43,7 @@ class CategoriaController extends Controller
        $categoria->save();
        
        return redirect()->route('categorias.index')
-        ->with('mensaje', 'Categoria creada exitosamante')
+        ->with('mensaje', 'Categoría creada exitosamente')
         ->with('icono', 'success');
        
     }
@@ -83,7 +83,7 @@ class CategoriaController extends Controller
            $categoria->save();
            
            return redirect()->route('categorias.index')
-            ->with('mensaje', 'Categoria actualizada exitosamante')
+            ->with('mensaje', 'Categoría actualizada exitosamente')
             ->with('icono', 'success');
     }
 
@@ -94,9 +94,12 @@ class CategoriaController extends Controller
     {
         //
         $categoria = Categoria::findOrFail($id);
+        if ($categoria->productos()->exists()) {
+            return back()->with('mensaje', 'Esta categoría tiene productos. Muévelos a otra categoría antes de eliminarla.')->with('icono', 'error');
+        }
         $categoria->delete();
         return redirect()->route('categorias.index')
-        ->with('mensaje', 'Categoria eliminada exitosamante')
+        ->with('mensaje', 'Categoría eliminada exitosamente')
         ->with('icono', 'success');
     }
 }
